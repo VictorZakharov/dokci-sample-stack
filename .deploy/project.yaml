@@ -1,8 +1,8 @@
 apiVersion: compose.control/v1alpha1
 kind: Project
 metadata:
-  name: sample-stack
-  displayName: Dokci Sample Stack
+  name: dokci-control-plane
+  displayName: Dokci Control Plane Self-Deploy Fixture
 spec:
   repository:
     provider: github
@@ -11,21 +11,22 @@ spec:
   defaults:
     targetRef: local-vps
     resources:
-      cpuLimit: "1"
-      memoryLimit: 512MiB
+      cpuLimit: "0.75"
+      memoryLimit: 384MiB
   variables:
-    SAMPLE_DB_PASSWORD: dokci-canary-66-never-print
+    SELF_DEPLOY_MANAGER_IMAGE: dokci-self-deploy-manager:version-a
+    SELF_DEPLOY_UI_IMAGE: dokci-self-deploy-ui:version-a
   environments:
     staging:
       source:
         branch: main
       stack:
         composeFiles:
-          - examples/sample-stack/compose.yaml
+          - examples/self-deploy/compose.yaml
       routes:
-        - service: frontend
+        - service: ui
           port: 8080
-          host: sample.dokci.test
+          host: self-deploy.dokci.test
           healthProbePath: /health
       deploymentPolicy:
         requireManualApproval: false

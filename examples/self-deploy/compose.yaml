@@ -1,0 +1,53 @@
+services:
+  manager:
+    image: ${SELF_DEPLOY_MANAGER_IMAGE}
+    environment:
+      CONTROLPLANE_DATABASE_CONNECTION_STRING: Host=metadata-postgres;Port=5432;Database=controlplane;Username=controlplane;Password=self-deploy-only;Timeout=5;Command Timeout=10
+      ControlPlane__AgentGateway__Enabled: "true"
+      ControlPlane__AgentGateway__TargetId: 0198db40-3d00-7000-8000-000000000266
+      ControlPlane__AgentGateway__TargetName: Self Deploy Local Target
+      ControlPlane__AgentGateway__TargetSlug: local-vps
+      ControlPlane__AgentGateway__RuntimeDirectory: /var/lib/dokci/gateway
+      ControlPlane__AgentGateway__SocketFileName: agent.sock
+      ControlPlane__AgentGateway__LocalApiPort: "8080"
+      ControlPlane__AgentGateway__ListenOnAnyAddress: "true"
+      ControlPlane__AgentGateway__ManagerPrivateKeyPath: /var/lib/dokci/gateway/manager-private.pem
+      ControlPlane__AgentGateway__AgentPublicKeyPath: /var/lib/dokci/gateway/agent-public.pem
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /var/lib/dokci/gateway/agent.sock"]
+      interval: 1s
+      timeout: 2s
+      retries: 60
+    networks:
+      - application
+      - metadata
+    volumes:
+      - gateway-state:/var/lib/dokci/gateway
+    cpus: "0.75"
+    mem_limit: 384MiB
+
+  ui:
+    image: ${SELF_DEPLOY_UI_IMAGE}
+    depends_on:
+      manager:
+        condition: service_healthy
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--output-document=-", "http://127.0.0.1:8080/health"]
+      interval: 1s
+      timeout: 2s
+      retries: 60
+    networks:
+      - application
+    cpus: "0.25"
+    mem_limit: 64MiB
+
+networks:
+  application: {}
+  metadata: {}
+
+volumes:
+  gateway-state: {}
