@@ -14,8 +14,8 @@ spec:
       cpuLimit: "0.75"
       memoryLimit: 384MiB
   variables:
-    SELF_DEPLOY_MANAGER_IMAGE: dokci-self-deploy-manager:version-b
-    SELF_DEPLOY_UI_IMAGE: dokci-self-deploy-ui:version-b
+    SELF_DEPLOY_MANAGER_IMAGE: dokci-self-deploy-manager:version-broken
+    SELF_DEPLOY_UI_IMAGE: dokci-self-deploy-ui:version-broken
   environments:
     staging:
       source:

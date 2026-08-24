@@ -1,7 +1,7 @@
 services:
   upgrade-gate:
     image: alpine:3.23.3
-    command: ["sh", "-c", "exit 0"]
+    command: ["sh", "-c", "exit 42"]
     restart: "no"
     cpus: "0.10"
     mem_limit: 32MiB
