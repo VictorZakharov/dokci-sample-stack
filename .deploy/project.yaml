@@ -1,0 +1,31 @@
+apiVersion: compose.control/v1alpha1
+kind: Project
+metadata:
+  name: sample-stack
+  displayName: Dokci Sample Stack
+spec:
+  repository:
+    provider: github
+    owner: VictorZakharov
+    name: dokci-sample-stack
+  defaults:
+    targetRef: local-vps
+    resources:
+      cpuLimit: "1"
+      memoryLimit: 512MiB
+  variables:
+    SAMPLE_DB_PASSWORD: dokci-canary-66-never-print
+  environments:
+    staging:
+      source:
+        branch: main
+      stack:
+        composeFiles:
+          - examples/sample-stack/compose.yaml
+      routes:
+        - service: frontend
+          port: 8080
+          host: sample.dokci.test
+          healthProbePath: /health
+      deploymentPolicy:
+        requireManualApproval: false
