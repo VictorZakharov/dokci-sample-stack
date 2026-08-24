@@ -7,6 +7,9 @@ services:
     mem_limit: 32MiB
 
   manager:
+    depends_on:
+      upgrade-gate:
+        condition: service_completed_successfully
     image: ${SELF_DEPLOY_MANAGER_IMAGE}
     environment:
       CONTROLPLANE_DATABASE_CONNECTION_STRING: Host=metadata-postgres;Port=5432;Database=controlplane;Username=controlplane;Password=self-deploy-only;Timeout=5;Command Timeout=10
