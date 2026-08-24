@@ -6,8 +6,8 @@ var connectionString = Environment.GetEnvironmentVariable(connectionKey)
 
 if (args is ["migrate"])
 {
-    await ApplyMigrationAsync(connectionString);
-    return;
+    throw new InvalidOperationException(
+        "Deliberate public fixture migration failure for Dokci dogfood.");
 }
 
 var builder = WebApplication.CreateBuilder(args);
