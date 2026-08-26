@@ -7,8 +7,7 @@ var connectionString = Environment.GetEnvironmentVariable(connectionKey)
 if (args is ["migrate"])
 {
     await ApplyMigrationAsync(connectionString);
-    throw new InvalidOperationException(
-        "Deliberate preview fixture migration failure.");
+    return;
 }
 
 if (args is ["worker"])
