@@ -18,3 +18,12 @@ is public:
 Do not invoke Compose directly when collecting acceptance evidence because that
 would bypass exact-SHA materialization, planning, durable history, redaction,
 real routing, idempotency, and owned cleanup.
+
+## Pull-request preview fixture
+
+The trusted-base project manifest also defines Dokci's bounded full-Compose
+preview policy. Preview revisions exercise the frontend, API, worker,
+PostgreSQL 17, one-shot migration, generated database password, health checks,
+route, and disposable volume. Immutable healthy and deliberate failure SHAs are
+recorded in the Dokci milestone evidence; this repository contains fixtures
+only and no credentials.

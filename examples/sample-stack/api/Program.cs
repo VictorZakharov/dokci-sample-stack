@@ -10,6 +10,12 @@ if (args is ["migrate"])
     return;
 }
 
+if (args is ["worker"])
+{
+    await RunWorkerAsync(connectionString);
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -52,6 +58,21 @@ app.MapGet(
     });
 
 await app.RunAsync();
+
+static async Task RunWorkerAsync(string connectionString)
+{
+    while (true)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(
+            "SELECT message FROM sample.messages WHERE id = 1",
+            connection);
+        command.CommandTimeout = 5;
+        _ = await command.ExecuteScalarAsync();
+        await Task.Delay(TimeSpan.FromSeconds(5));
+    }
+}
 
 static async Task ApplyMigrationAsync(string connectionString)
 {

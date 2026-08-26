@@ -15,6 +15,40 @@ spec:
       memoryLimit: 512MiB
   variables:
     SAMPLE_DB_PASSWORD: dokci-canary-66-never-print
+  previews:
+    - name: main-pull-requests
+      baseBranches: [main]
+      stack:
+        composeFiles:
+          - examples/sample-stack/compose.yaml
+      hostTemplate: "pr-{{ pullRequest.number }}.preview.dokci.test"
+      routes:
+        - service: frontend
+          port: 8080
+          host: null
+          pathPrefix: /
+          entryPoint: web
+          healthProbePath: /health
+          redirectHttp: false
+      generatedSecrets:
+        SAMPLE_DB_PASSWORD:
+          generator: base64url
+          bytes: 32
+      variables:
+        SAMPLE_PREVIEW_MODE: fixture
+      trust:
+        allowForks: false
+        requireRepositoryCollaborator: true
+      cleanup:
+        deleteVolumes: true
+        closedPreviewRetention: 1m
+        orphanTtl: 5m
+      resources:
+        cpuLimit: "1"
+        memoryLimit: 512MiB
+        pidsLimit: 256
+        storageLimit: 2GiB
+        routeLimit: 4
   environments:
     staging:
       source:

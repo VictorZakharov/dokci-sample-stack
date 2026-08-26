@@ -52,6 +52,23 @@ services:
     cpus: "0.5"
     mem_limit: 256MiB
 
+  worker:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    command: ["worker"]
+    environment:
+      SAMPLE_DATABASE_CONNECTION_STRING: Host=database;Port=5432;Database=sample;Username=sample;Password=${SAMPLE_DB_PASSWORD};Timeout=5;Command Timeout=10
+      SAMPLE_PREVIEW_MODE: ${SAMPLE_PREVIEW_MODE:-persistent}
+    depends_on:
+      database:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    cpus: "0.25"
+    mem_limit: 128MiB
+
   frontend:
     image: nginx:1.29-alpine
     depends_on:
